@@ -1,0 +1,3526 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>The Creative Lab — Sheryians Creative School | Build Experiences, Not Just Websites</title>
+  <meta name="description" content="The Creative Lab by Sheryians Creative School: A masterclass combining Web Development, Creative UI, GSAP Motion, Three.js 3D, WebGL/GLSL Shaders, Blender, Figma, and Game-inspired interactions.">
+  
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Creative Lab — Sheryians Creative School">
+  <meta property="og:description" content="Build experiences, not just websites. Design × Code × Motion × 3D × Technology.">
+  <meta name="theme-color" content="#08090c">
+  
+  <!-- Fonts: Syne & Space Grotesk & JetBrains Mono (Loaded cleanly with font-display: swap) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Lenis Smooth Scroll Engine (Lightweight, preserves native accessibility) -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <style>
+    /* ----------------------------------------------------
+       01. DESIGN TOKENS & RESET
+       ---------------------------------------------------- */
+    :root {
+      --bg-dark: #08090c;
+      --bg-surface: #0f1117;
+      --bg-surface-elevated: #161922;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-medium: rgba(255, 255, 255, 0.16);
+      --border-highlight: rgba(255, 255, 255, 0.35);
+
+      --text-main: #f4f5f8;
+      --text-muted: #838996;
+      --text-dim: #4d5361;
+
+      --accent-lime: #d4ff00;
+      --accent-lime-dim: rgba(212, 255, 0, 0.15);
+      --accent-orange: #ff4d26;
+      --accent-cyan: #00f0ff;
+
+      --font-display: 'Syne', sans-serif;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --radius-sm: 2px;
+      --radius-md: 4px;
+      --radius-full: 9999px;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      
+      --container-max: 1820px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Lenis Smooth Scroll Recommended System Rules */
+    html.lenis, html.lenis body {
+      height: auto;
+    }
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+    .lenis.lenis-smooth [data-lenis-prevent] {
+      overscroll-behavior: contain;
+    }
+    .lenis.lenis-stopped {
+      overflow: hidden;
+    }
+    .lenis.lenis-scrolling iframe {
+      pointer-events: none;
+    }
+
+    /* Reading / Story Scroll Progress Bar (Embedded at bottom edge of sticky navbar) */
+    .scroll-progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-lime) 0%, #00f0ff 50%, var(--accent-orange) 100%);
+      z-index: 101;
+      pointer-events: none;
+      box-shadow: 0 0 10px rgba(212, 255, 0, 0.6);
+      transition: width 0.05s ease-out;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle film grain overlay (Pure CSS procedural SVG background) */
+    .bg-grain {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Container (Expansive, responsive wide-canvas) */
+    .site-container {
+      width: min(100% - clamp(2rem, 5vw, 6rem), var(--container-max));
+      margin-inline: auto;
+    }
+
+    @media (max-width: 640px) {
+      .site-container {
+        width: min(100% - 1.5rem, var(--container-max));
+      }
+    }
+
+    /* ----------------------------------------------------
+       02. TYPOGRAPHY UTILITIES
+       ---------------------------------------------------- */
+    .font-display { font-family: var(--font-display); }
+    .font-heading { font-family: var(--font-heading); }
+    .font-mono    { font-family: var(--font-mono); }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3rem, 9.2vw, 10rem);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    .section-headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.25rem, 5.5vw, 5.25rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .editorial-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-lime);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .editorial-label::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background-color: var(--accent-lime);
+      border-radius: 50%;
+    }
+
+    /* Links & Buttons */
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 0.95rem 1.85rem;
+      background-color: var(--accent-lime);
+      color: #08090c;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: var(--radius-sm);
+      transition: transform 0.25s var(--ease-out-expo), background-color 0.2s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      background-color: #e5ff47;
+      box-shadow: 0 8px 24px rgba(212, 255, 0, 0.25);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 0.95rem 1.85rem;
+      background-color: transparent;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--text-main);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    /* ----------------------------------------------------
+       03. NAVIGATION & STATUS BAR
+       ---------------------------------------------------- */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(8, 9, 12, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: transform 0.3s ease;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(1.25rem, 3.5vw, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 4.5rem;
+      gap: 1.5rem;
+    }
+
+    .nav-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand-tag {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-lime);
+      box-shadow: 0 0 8px var(--accent-lime);
+    }
+    .brand-school {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .brand-divider {
+      color: var(--text-dim);
+    }
+    .brand-dept {
+      color: var(--text-muted);
+    }
+    .brand-course {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 1.8vw, 2.25rem);
+      list-style: none;
+    }
+    .nav-link {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding-block: 0.35rem;
+      transition: color 0.2s ease;
+      position: relative;
+    }
+    .nav-idx {
+      color: var(--accent-lime);
+      opacity: 0.7;
+      font-size: 0.65rem;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 1px;
+      background-color: var(--accent-lime);
+      transition: width 0.25s var(--ease-out-expo);
+    }
+    .nav-link:hover {
+      color: var(--text-main);
+    }
+    .nav-link:hover .nav-idx {
+      opacity: 1;
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* Sound FX Toggle & Telemetry */
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent-lime);
+      letter-spacing: 0.08em;
+    }
+    .telemetry-pulse {
+      width: 6px;
+      height: 6px;
+      background-color: var(--accent-lime);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-lime);
+      animation: pulseAnim 2s infinite;
+    }
+    .telemetry-sep {
+      color: var(--border-medium);
+    }
+    .telemetry-tier {
+      color: var(--text-muted);
+    }
+
+    .nav-audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .nav-audio-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-medium);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 1.35rem;
+      background-color: var(--accent-lime);
+      color: #08090c;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: var(--radius-sm);
+      transition: transform 0.2s var(--ease-out-expo), background-color 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-cta-btn:hover {
+      transform: translateY(-1px);
+      background-color: #e6ff33;
+      box-shadow: 0 4px 20px rgba(212, 255, 0, 0.35);
+    }
+    .cta-arrow {
+      font-size: 0.85rem;
+      transition: transform 0.2s ease;
+    }
+    .nav-cta-btn:hover .cta-arrow {
+      transform: translateX(3px);
+    }
+
+    .status-pulse {
+      width: 6px;
+      height: 6px;
+      background-color: var(--accent-lime);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-lime);
+      animation: pulseAnim 2s infinite;
+    }
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Mobile hamburger */
+    .mobile-menu-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      width: 28px;
+      padding: 4px;
+    }
+    .mobile-menu-toggle span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: var(--text-main);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    @media (max-width: 1024px) {
+      .nav-links { display: none; }
+      .telemetry-pill { display: none; }
+      .mobile-menu-toggle { display: flex; }
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: 4.25rem 0 0 0;
+      background: rgba(8, 9, 12, 0.98);
+      z-index: 99;
+      padding: 2rem 1.5rem;
+      flex-direction: column;
+      gap: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .mobile-drawer.open {
+      display: flex;
+    }
+    .mobile-drawer-link {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+    }
+
+    /* ----------------------------------------------------
+       04. HERO SECTION
+       ---------------------------------------------------- */
+    .hero-section {
+      position: relative;
+      min-height: calc(100svh - 4.25rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-block: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Interactive WebGL / Canvas Background */
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    /* CSS Fallback Mesh (active immediately & layered) */
+    .hero-mesh-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: 
+        radial-gradient(circle at 80% 20%, rgba(212, 255, 0, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 20% 70%, rgba(255, 77, 38, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(15, 17, 23, 0.4) 0%, var(--bg-dark) 85%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+    }
+
+    .hero-tagline {
+      font-family: var(--font-heading);
+      font-size: clamp(1.25rem, 2.5vw, 2.25rem);
+      font-weight: 500;
+      color: var(--text-main);
+      margin-top: 1.5rem;
+      max-width: 48ch;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .hero-tagline span {
+      color: var(--accent-lime);
+    }
+
+    .hero-disciplines {
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: clamp(2rem, 4vw, 3rem);
+    }
+
+    /* Hero Telemetry Grid Footer */
+    .hero-stats-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background-color: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      margin-top: clamp(2.5rem, 4vw, 4rem);
+    }
+    @media (max-width: 1024px) {
+      .hero-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .hero-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .hero-stat-card {
+      background-color: var(--bg-dark);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .stat-value {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    /* ----------------------------------------------------
+       05. SECTION 02: THE QUESTION (TRANSITION MANIFESTO)
+       ---------------------------------------------------- */
+    .section-question {
+      padding-block: clamp(5rem, 12vw, 10rem);
+      background-color: #07080a;
+      border-bottom: 1px solid var(--border-subtle);
+      position: relative;
+    }
+
+    .question-headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.5rem, 9.5vw, 8.5rem);
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+    .question-headline span {
+      display: block;
+    }
+    .question-headline .boring-highlight {
+      color: var(--text-dim);
+      text-decoration: line-through;
+      text-decoration-color: var(--accent-orange);
+      text-decoration-thickness: 4px;
+      transition: color 0.3s ease;
+    }
+    .question-headline .boring-highlight:hover {
+      color: var(--accent-orange);
+    }
+
+    .question-body {
+      margin-top: clamp(2.5rem, 5vw, 4.5rem);
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .question-sub-label {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-lime);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .question-manifesto {
+      font-family: var(--font-heading);
+      font-size: clamp(1.35rem, 3.2vw, 2.5rem);
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+    .question-manifesto .manifesto-line {
+      display: block;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .question-manifesto .manifesto-line:hover {
+      color: var(--accent-lime);
+      transform: translateX(8px);
+    }
+
+    @media (max-width: 768px) {
+      .question-body {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    /* ----------------------------------------------------
+       06. SECTION 03: WHAT IS CREATIVE DEVELOPMENT?
+       ---------------------------------------------------- */
+    .section-concept {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: clamp(2rem, 6vw, 5rem);
+      align-items: center;
+    }
+
+    .concept-big-formula {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.2rem, 5.2vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+    .formula-multiply {
+      color: var(--accent-lime);
+      font-family: var(--font-mono);
+      font-weight: 400;
+      padding-inline: 0.25rem;
+    }
+
+    .concept-details {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .concept-description {
+      font-size: clamp(1rem, 1.25vw, 1.2rem);
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .concept-description strong {
+      color: var(--text-main);
+    }
+
+    .concept-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+    .concept-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.4rem 0.8rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .concept-pill:hover, .concept-pill.active {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+      background: rgba(212, 255, 0, 0.05);
+    }
+
+    .concept-interactive-display {
+      padding: 1.25rem;
+      background: var(--bg-dark);
+      border-left: 2px solid var(--accent-lime);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-main);
+      min-height: 4.5rem;
+      display: flex;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .concept-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ----------------------------------------------------
+       07. SECTION 04: THE TOOLBOX (TECH WALL)
+       ---------------------------------------------------- */
+    .section-toolbox {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-dark);
+    }
+
+    .toolbox-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: clamp(2rem, 4vw, 3.5rem);
+    }
+
+    .toolbox-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background-color: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+    @media (max-width: 1024px) {
+      .toolbox-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .toolbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tool-cell {
+      background-color: var(--bg-dark);
+      padding: 1.75rem 1.5rem;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 140px;
+    }
+    .tool-cell:hover, .tool-cell:focus-visible, .tool-cell.active {
+      background-color: #11141c;
+      outline: none;
+    }
+    .tool-cell:hover .tool-name, .tool-cell.active .tool-name {
+      color: var(--accent-lime);
+    }
+
+    .tool-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tool-index {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+    .tool-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 0.15rem 0.4rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 2px;
+    }
+
+    .tool-name {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      transition: color 0.2s ease;
+    }
+
+    .tool-manifesto-modal {
+      margin-top: 2rem;
+      padding: 1.5rem 2rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .active-tool-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent-lime);
+    }
+    .active-tool-desc {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      color: var(--text-main);
+      max-width: 60ch;
+    }
+
+    /* ----------------------------------------------------
+       08. SECTION 05: THE CREATIVE STACK (VERTICAL PIPELINE)
+       ---------------------------------------------------- */
+    .section-pipeline {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: #060709;
+    }
+
+    .pipeline-wrapper {
+      position: relative;
+      margin-top: clamp(2rem, 5vw, 4rem);
+    }
+
+    /* Vertical line guide */
+    .pipeline-spine {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 2rem;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-lime) 0%, rgba(212, 255, 0, 0.1) 95%);
+    }
+
+    .pipeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: relative;
+    }
+
+    .pipeline-step {
+      display: grid;
+      grid-template-columns: 4rem 1fr;
+      align-items: start;
+      gap: 1.5rem;
+      transition: opacity 0.3s ease;
+    }
+
+    .step-node {
+      width: 2.25rem;
+      height: 2.25rem;
+      background-color: var(--bg-dark);
+      border: 2px solid var(--accent-lime);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-lime);
+      margin-left: 0.9rem;
+      z-index: 2;
+      box-shadow: 0 0 12px rgba(212, 255, 0, 0.2);
+    }
+
+    .step-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 1.5rem 2rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .pipeline-step:hover .step-card {
+      border-color: var(--border-highlight);
+      transform: translateX(6px);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .step-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+    .step-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent-lime);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .step-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 640px) {
+      .pipeline-spine { left: 1rem; }
+      .pipeline-step { grid-template-columns: 2.5rem 1fr; gap: 0.75rem; }
+      .step-node { margin-left: 0.4rem; width: 1.8rem; height: 1.8rem; font-size: 0.65rem; }
+      .step-card { padding: 1.25rem; }
+    }
+
+    /* ----------------------------------------------------
+       09. SECTION 06: WHAT YOU WILL LEARN (ACCORDION MATRIX)
+       ---------------------------------------------------- */
+    .section-curriculum {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-dark);
+    }
+
+    .curriculum-accordion {
+      margin-top: 3rem;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .curriculum-item {
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.2s ease;
+    }
+
+    .curriculum-trigger {
+      width: 100%;
+      padding: clamp(1.25rem, 2.5vw, 2rem) 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      gap: 1.5rem;
+      color: var(--text-main);
+    }
+    .curriculum-trigger:hover {
+      color: var(--accent-lime);
+    }
+
+    .curr-left {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 3vw, 2.5rem);
+    }
+    .curr-num {
+      font-family: var(--font-mono);
+      font-size: clamp(0.85rem, 1.2vw, 1.1rem);
+      color: var(--text-dim);
+    }
+    .curr-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.2rem, 3vw, 2.2rem);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    .curr-icon {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+    .curriculum-item.active .curr-icon {
+      transform: rotate(45deg);
+      color: var(--accent-lime);
+    }
+
+    .curriculum-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s var(--ease-out-expo), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .curriculum-item.active .curriculum-panel {
+      max-height: 800px;
+      opacity: 1;
+    }
+
+    .curr-panel-inner {
+      padding: 0 0.5rem 2rem clamp(2.5rem, 5vw, 5rem);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+    }
+    .curr-submodule-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-lime);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .curr-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .curr-list li {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .curr-list li::before {
+      content: '—';
+      color: var(--text-dim);
+    }
+
+    /* ----------------------------------------------------
+       10. SECTION 07: THE PROJECTS (EDITORIAL SHOWCASE)
+       ---------------------------------------------------- */
+    .section-projects {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+    }
+
+    .projects-grid {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 1200px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 768px) {
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .project-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+      position: relative;
+    }
+    .project-card:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-4px);
+    }
+
+    .project-preview-viewport {
+      height: 220px;
+      background: #0d0f14;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* SVG wireframe decorative scenes for projects */
+    .preview-canvas-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: 
+        radial-gradient(circle at center, rgba(212, 255, 0, 0.04) 0%, transparent 70%);
+    }
+
+    .project-body {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .project-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-lime);
+      letter-spacing: 0.1em;
+    }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+
+    .project-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .project-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    /* ----------------------------------------------------
+       11. SECTION 09: BLENDER / 3D MOMENT (THREE.JS READY)
+       ---------------------------------------------------- */
+    .section-3d-moment {
+      padding-block: clamp(5rem, 10vw, 9rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: #06070a;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .three-viewport-container {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: center;
+    }
+
+    .three-canvas-frame {
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      background: #0a0c10;
+      border: 1px solid var(--border-medium);
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #threeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .three-controls-bar {
+      position: absolute;
+      bottom: 0.75rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      background: rgba(8, 9, 12, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      z-index: 5;
+    }
+    .three-toggle-btn {
+      color: var(--accent-lime);
+      border: 1px solid var(--accent-lime-dim);
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      transition: all 0.2s ease;
+    }
+    .three-toggle-btn:hover {
+      background: var(--accent-lime);
+      color: #08090c;
+    }
+
+    @media (max-width: 900px) {
+      .three-viewport-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ----------------------------------------------------
+       12. SECTION 10: GLSL / WEBGL SHADER MOMENT
+       ---------------------------------------------------- */
+    .section-glsl-moment {
+      padding-block: clamp(5rem, 10vw, 9rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-dark);
+      position: relative;
+    }
+
+    .glsl-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .glsl-canvas-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #050608;
+      border: 1px solid var(--border-medium);
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    #glslCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .glsl-controller {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(8, 9, 12, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      z-index: 5;
+    }
+    .glsl-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: space-between;
+    }
+    .glsl-slider-row input[type="range"] {
+      width: 80px;
+      accent-color: var(--accent-lime);
+    }
+
+    .glsl-code-block {
+      background: #050608;
+      border: 1px solid var(--border-subtle);
+      padding: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #9cb3c9;
+      line-height: 1.5;
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      position: relative;
+    }
+    .glsl-code-block .glsl-kw { color: #ff7b72; }
+    .glsl-code-block .glsl-type { color: #79c0ff; }
+    .glsl-code-block .glsl-fn { color: #d2a8ff; }
+    .glsl-code-block .glsl-comment { color: #4d5566; }
+
+    @media (max-width: 900px) {
+      .glsl-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ----------------------------------------------------
+       13. SECTION 11: DESIGN + CODE INTERACTIVE SPLIT
+       ---------------------------------------------------- */
+    .section-split {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+    }
+
+    .split-slider-box {
+      margin-top: 3rem;
+      position: relative;
+      width: 100%;
+      height: 380px;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      user-select: none;
+      background: #090a0d;
+    }
+
+    .split-side {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(1.5rem, 4vw, 3.5rem);
+    }
+
+    .side-figma {
+      background: #090a0e;
+      color: #e5e5e5;
+    }
+    .side-code {
+      background: #11141d;
+      color: var(--accent-lime);
+      clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+    }
+
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background-color: var(--accent-lime);
+      cursor: ew-resize;
+      z-index: 10;
+      transform: translateX(-50%);
+      box-shadow: 0 0 16px rgba(212, 255, 0, 0.5);
+    }
+    .split-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      background: var(--bg-dark);
+      border: 2px solid var(--accent-lime);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--accent-lime);
+      font-family: var(--font-mono);
+    }
+
+    /* ----------------------------------------------------
+       14. SECTION 13: GAME-INSPIRED PLAYGROUND
+       ---------------------------------------------------- */
+    .section-playground {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: #050608;
+      position: relative;
+    }
+
+    .physics-canvas-container {
+      margin-top: 2.5rem;
+      width: 100%;
+      height: 420px;
+      border: 1px solid var(--border-medium);
+      position: relative;
+      background: #08090d;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    #physicsCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #physicsCanvas:active {
+      cursor: grabbing;
+    }
+
+    .physics-tip {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      pointer-events: none;
+      background: rgba(8, 9, 12, 0.7);
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ----------------------------------------------------
+       15. SECTION 15: WHO IS THIS FOR? (AUDIENCE MATRIX)
+       ---------------------------------------------------- */
+    .section-audience {
+      padding-block: clamp(4rem, 8vw, 8rem);
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-dark);
+    }
+
+    .audience-grid {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background-color: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+    @media (max-width: 1024px) {
+      .audience-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .audience-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .audience-card {
+      background-color: var(--bg-dark);
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: background-color 0.2s ease;
+    }
+    .audience-card:hover {
+      background-color: var(--bg-surface);
+    }
+
+    .aud-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-lime);
+    }
+    .aud-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+    .aud-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ----------------------------------------------------
+       16. SECTION 17: FINAL CLIMAX CTA & MODAL
+       ---------------------------------------------------- */
+    .section-climax {
+      padding-block: clamp(6rem, 14vw, 12rem);
+      background: radial-gradient(circle at 50% 100%, rgba(212, 255, 0, 0.08) 0%, transparent 60%), #060709;
+      position: relative;
+      text-align: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .climax-headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.5rem, 8.5vw, 7.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      max-width: 18ch;
+      margin-inline: auto;
+    }
+    .climax-headline span {
+      color: var(--accent-lime);
+    }
+
+    .climax-sub {
+      margin-top: 2rem;
+      font-family: var(--font-heading);
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      color: var(--text-muted);
+      max-width: 44ch;
+      margin-inline: auto;
+    }
+
+    .climax-cta-wrap {
+      margin-top: 3rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Accessible Application Modal */
+    .enrollment-dialog {
+      margin: auto;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-highlight);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: clamp(1.5rem, 4vw, 3rem);
+      max-width: 540px;
+      width: min(92vw, 540px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+    .enrollment-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+    .modal-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.75rem;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .modal-close-btn {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      padding: 0.25rem 0.5rem;
+    }
+    .modal-close-btn:hover { color: var(--text-main); }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .form-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .form-input, .form-select {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-medium);
+      color: var(--text-main);
+      padding: 0.85rem 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent-lime);
+    }
+
+    /* ----------------------------------------------------
+       17. SITE FOOTER & COLOPHON
+       ---------------------------------------------------- */
+    .site-footer {
+      padding-block: 4rem 3rem;
+      background-color: var(--bg-dark);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 2rem;
+    }
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+    .footer-links a:hover {
+      color: var(--accent-lime);
+    }
+
+    /* ----------------------------------------------------
+       18. ACCESSIBILITY & PERFORMANCE MODES
+       ---------------------------------------------------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      #heroCanvas, #glslCanvas, #threeCanvas, #physicsCanvas {
+        display: none !important;
+      }
+      .hero-mesh-fallback {
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Film grain texture overlay -->
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <!-- NAVIGATION -->
+  <header class="site-nav" role="banner">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-brand" aria-label="Sheryians Creative School Home">
+        <div class="brand-tag">
+          <span class="brand-dot"></span>
+          <span class="brand-school">SHERYIANS</span>
+          <span class="brand-divider">/</span>
+          <span class="brand-dept">CREATIVE SCHOOL</span>
+        </div>
+        <span class="brand-course">THE CREATIVE LAB</span>
+      </a>
+
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="#question" class="nav-link"><span class="nav-idx">01</span><span>QUESTION</span></a></li>
+          <li><a href="#toolbox" class="nav-link"><span class="nav-idx">02</span><span>TOOLBOX</span></a></li>
+          <li><a href="#pipeline" class="nav-link"><span class="nav-idx">03</span><span>PIPELINE</span></a></li>
+          <li><a href="#curriculum" class="nav-link"><span class="nav-idx">04</span><span>CURRICULUM</span></a></li>
+          <li><a href="#projects" class="nav-link"><span class="nav-idx">05</span><span>PROJECTS</span></a></li>
+          <li><a href="#playground" class="nav-link"><span class="nav-idx">06</span><span>PLAYGROUND</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Live System Telemetry -->
+        <div class="telemetry-pill" title="Rendering Engine Status" id="telemetryStatus">
+          <span class="telemetry-pulse"></span>
+          <span id="fpsReadout">60 FPS</span>
+          <span class="telemetry-sep">|</span>
+          <span class="telemetry-tier">TIER: HIGH</span>
+        </div>
+
+        <!-- Audio Synthesizer Toggle -->
+        <button type="button" class="nav-audio-btn" id="audioToggleBtn" aria-label="Toggle Sound Synthesis">
+          <span id="audioIcon">SFX: OFF</span>
+        </button>
+
+        <!-- CTA -->
+        <button type="button" class="nav-cta-btn" onclick="openEnrollmentModal()" aria-haspopup="dialog">
+          <span>START THE JOURNEY</span>
+          <span class="cta-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Toggle Mobile Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Scroll Progress Indicator (Embedded in Navbar bottom border) -->
+    <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" role="dialog" aria-modal="true">
+    <a href="#question" class="mobile-drawer-link" onclick="closeMobileDrawer()">01 // The Question</a>
+    <a href="#toolbox" class="mobile-drawer-link" onclick="closeMobileDrawer()">02 // The Toolbox</a>
+    <a href="#pipeline" class="mobile-drawer-link" onclick="closeMobileDrawer()">03 // The Pipeline</a>
+    <a href="#curriculum" class="mobile-drawer-link" onclick="closeMobileDrawer()">04 // Curriculum</a>
+    <a href="#projects" class="mobile-drawer-link" onclick="closeMobileDrawer()">05 // Projects</a>
+    <a href="#threeMoment" class="mobile-drawer-link" onclick="closeMobileDrawer()">06 // 3D & Shaders</a>
+    <a href="#playground" class="mobile-drawer-link" onclick="closeMobileDrawer()">07 // Playground</a>
+    <div style="margin-top: auto; padding-top: 1rem;">
+      <button type="button" class="btn-primary" style="width: 100%;" onclick="closeMobileDrawer(); openEnrollmentModal();">
+        START THE JOURNEY →
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- ==========================================
+         SECTION 01: HERO EXPERIENCE
+         ========================================== -->
+    <section class="hero-section" id="hero">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-mesh-fallback" aria-hidden="true"></div>
+
+      <div class="site-container hero-content">
+        <div class="hero-eyebrow">
+          <span class="editorial-label">SHERYIANS CREATIVE SCHOOL</span>
+          <span class="hero-badge">BATCH 04 // 2026 ADMISSIONS OPEN</span>
+          <span class="hero-badge">COHORT CAPACITY: 30 SEATS</span>
+        </div>
+
+        <h1 class="hero-title">
+          THE CREATIVE<br>
+          LAB
+        </h1>
+
+        <p class="hero-tagline">
+          Build experiences, <span>not just websites</span>.
+        </p>
+
+        <div class="hero-disciplines">
+          <span>Design</span>
+          <span>×</span>
+          <span>Motion</span>
+          <span>×</span>
+          <span>Code</span>
+          <span>×</span>
+          <span>3D</span>
+          <span>×</span>
+          <span>Technology</span>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" onclick="openEnrollmentModal()">
+            START THE JOURNEY →
+          </button>
+          <a href="#question" class="btn-secondary">
+            EXPLORE THE COURSE ↓
+          </a>
+        </div>
+      </div>
+
+      <div class="site-container">
+        <div class="hero-stats-grid">
+          <div class="hero-stat-card">
+            <span class="stat-label">Duration</span>
+            <span class="stat-value">16 Weeks</span>
+          </div>
+          <div class="hero-stat-card">
+            <span class="stat-label">Format</span>
+            <span class="stat-value">Live Studio + Lab</span>
+          </div>
+          <div class="hero-stat-card">
+            <span class="stat-label">Production Capstone</span>
+            <span class="stat-value">6 Signature Projects</span>
+          </div>
+          <div class="hero-stat-card">
+            <span class="stat-label">Mentorship</span>
+            <span class="stat-value">1-on-1 Code & Art Direction</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 02: THE QUESTION (TRANSITION)
+         ========================================== -->
+    <section class="section-question" id="question">
+      <div class="site-container">
+        <div class="question-headline">
+          <span>WHY BUILD</span>
+          <span class="boring-highlight">BORING</span>
+          <span>WEBSITES?</span>
+        </div>
+
+        <div class="question-body">
+          <div class="question-sub-label">
+            // THE MANIFESTO
+          </div>
+          <div class="question-manifesto">
+            <span class="manifesto-line">The web can be more than boxes, buttons and pages.</span>
+            <span class="manifesto-line">It can move.</span>
+            <span class="manifesto-line">It can react.</span>
+            <span class="manifesto-line">It can play.</span>
+            <span class="manifesto-line" style="color: var(--accent-lime);">It can become a world.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 03: WHAT IS CREATIVE DEVELOPMENT?
+         ========================================== -->
+    <section class="section-concept" id="concept">
+      <div class="site-container concept-grid">
+        <div>
+          <span class="editorial-label">THE INTERSECTION</span>
+          <h2 class="concept-big-formula" style="margin-top: 1rem;">
+            DESIGN<span class="formula-multiply">×</span>CODE<br>
+            MOTION<span class="formula-multiply">×</span>3D<br>
+            TECHNOLOGY
+          </h2>
+        </div>
+
+        <div class="concept-details">
+          <p class="concept-description">
+            <strong>Creative development</strong> sits at the convergence of visual art, spatial choreography, and computer graphics. 
+            The goal is not to fill templates, but to transform raw digital ideas into <em>living, responsive interactive experiences</em>.
+          </p>
+
+          <div>
+            <div class="stat-label" style="margin-bottom: 0.5rem;">Select discipline to inspect:</div>
+            <div class="concept-pills" id="disciplinePills" role="tablist">
+              <button type="button" class="concept-pill active" data-disc="design" role="tab">Design</button>
+              <button type="button" class="concept-pill" data-disc="code" role="tab">Code</button>
+              <button type="button" class="concept-pill" data-disc="motion" role="tab">Motion</button>
+              <button type="button" class="concept-pill" data-disc="3d" role="tab">3D</button>
+              <button type="button" class="concept-pill" data-disc="shaders" role="tab">GLSL</button>
+            </div>
+          </div>
+
+          <div class="concept-interactive-display" id="disciplineReadout" aria-live="polite">
+            Design: Experimental typography, spatial rhythm, and architectural layout systems that command attention.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 04: THE TOOLBOX (TECH WALL)
+         ========================================== -->
+    <section class="section-toolbox" id="toolbox">
+      <div class="site-container">
+        <div class="toolbox-header">
+          <div>
+            <span class="editorial-label">TECHNOLOGY MATRIX</span>
+            <h2 class="section-headline" style="margin-top: 0.5rem;">THE TOOLBOX</h2>
+          </div>
+          <p style="color: var(--text-muted); max-width: 42ch; font-size: 0.95rem;">
+            The industry standard stack for creative developers. Tap or hover any weapon in our arsenal to inspect its role.
+          </p>
+        </div>
+
+        <div class="toolbox-grid" id="toolboxGrid">
+          <!-- Populated with rich semantic data -->
+          <div class="tool-cell" tabindex="0" data-tool="GLSL" data-desc="Write the mathematical rules behind the pixels themselves at GPU scale.">
+            <div class="tool-header-row">
+              <span class="tool-index">01</span>
+              <span class="tool-tag">Graphics</span>
+            </div>
+            <div class="tool-name">GLSL</div>
+          </div>
+
+          <div class="tool-cell" tabindex="0" data-tool="Three.js" data-desc="Orchestrate 3D viewports, cameras, PBR materials, and scene graphs directly in the browser.">
+            <div class="tool-header-row">
+              <span class="tool-index">02</span>
+              <span class="tool-tag">3D Web</span>
+            </div>
+            <div class="tool-name">Three.js</div>
+          </div>
+
+          <div class="tool-cell" tabindex="0" data-tool="GSAP 3" data-desc="Surgically synchronize complex physics, timeline choreographies, and scroll triggers at 120 FPS.">
+            <div class="tool-header-row">
+              <span class="tool-index">03</span>
+              <span class="tool-tag">Animation</span>
+            </div>
+            <div class="tool-name">GSAP</div>
+          </div>
+
+          <div class="tool-cell" tabindex="0" data-tool="Blender" data-desc="From hard-surface poly modeling to baking normal maps and web-ready Draco GLTF exports.">
+            <div class="tool-header-row">
+              <span class="tool-index">04</span>
+              <span class="tool-tag">Asset Pipeline</span>
+            </div>
+            <div class="tool-name">Blender</div>
+          </div>
+
+          <div class="tool-cell" tabindex="0" data-tool="WebGL" data-desc="Harness direct hardware acceleration to render millions of procedural vertices without main-thread latency.">
+            <div class="tool-header-row">
+              <span class="tool-index">05</span>
+              <span class="tool-tag">Hardware</span>
+            </div>
+            <div class="tool-name">WebGL</div>
+          </div>
+
+          <div class="tool-cell" tabindex="0" data-tool="Figma" data-desc="Architect design tokens, auto-layout algorithms, and typography ratios ready for direct code translation.">
+            <div class="tool-header-row">
+              <span class="tool-index">06</span>
+              <span class="tool-tag">Design</span>
+            </div>
+            <div class="tool-name">Figma</div>
+          </div>
+
+          <div class="tool-cell" tabindex="0" data-tool="TypeScript" data-desc="Scale creative architectures, state machines, and shader bindings with bulletproof type safety.">
+            <div class="tool-header-row">
+              <span class="tool-index">07</span>
+              <span class="tool-tag">Engineering</span>
+            </div>
+            <div class="tool-name">TypeScript</div>
+          </div>
+
+          <div class="tool-cell" tabindex="0" data-tool="Creative Coding" data-desc="Generative noise, cellular automata, reaction-diffusion, and autonomous particle swarms.">
+            <div class="tool-header-row">
+              <span class="tool-index">08</span>
+              <span class="tool-tag">Algorithmic</span>
+            </div>
+            <div class="tool-name">Generative</div>
+          </div>
+        </div>
+
+        <div class="tool-manifesto-modal" id="toolboxInspector">
+          <div class="active-tool-title" id="inspectorToolTitle">GLSL</div>
+          <div class="active-tool-desc" id="inspectorToolDesc">Write the mathematical rules behind the pixels themselves at GPU scale.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 05: THE CREATIVE STACK (VERTICAL PIPELINE)
+         ========================================== -->
+    <section class="section-pipeline" id="pipeline">
+      <div class="site-container">
+        <div>
+          <span class="editorial-label">PRODUCTION WORKFLOW</span>
+          <h2 class="section-headline" style="margin-top: 0.5rem;">THE CREATIVE STACK</h2>
+          <p style="color: var(--text-muted); margin-top: 0.5rem; max-width: 44ch;">
+            The 10-stage vertical pipeline executed by world-class creative engineering studios.
+          </p>
+        </div>
+
+        <div class="pipeline-wrapper">
+          <div class="pipeline-spine" aria-hidden="true"></div>
+          
+          <div class="pipeline-steps">
+            <div class="pipeline-step">
+              <div class="step-node">01</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">IDEA & NARRATIVE</span>
+                  <span class="step-meta">STAGE 01</span>
+                </div>
+                <p class="step-desc">Establish the conceptual premise, emotional arc, and creative interaction hypotheses.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">02</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">DESIGN & SPATIAL SYSTEMS</span>
+                  <span class="step-meta">STAGE 02</span>
+                </div>
+                <p class="step-desc">Compose fluid typographic scales, asymmetric modular grids, and contrast systems in Figma.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">03</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">ASSET PRODUCTION & OPTIMIZATION</span>
+                  <span class="step-meta">STAGE 03</span>
+                </div>
+                <p class="step-desc">Model low-poly assets in Blender, bake normal maps, and export Draco-compressed GLTF binaries.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">04</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">CORE CODE ARCHITECTURE</span>
+                  <span class="step-meta">STAGE 04</span>
+                </div>
+                <p class="step-desc">Construct semantic, accessible HTML5 scaffolds and high-performance vanilla JS state engines.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">05</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">MOTION CHOREOGRAPHY</span>
+                  <span class="step-meta">STAGE 05</span>
+                </div>
+                <p class="step-desc">Engineer custom GSAP timeline choreographies, physics-based springs, and scroll-linked reveals.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">06</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">3D & WEBGL INTEGRATION</span>
+                  <span class="step-meta">STAGE 06</span>
+                </div>
+                <p class="step-desc">Mount Three.js viewports, calibrate camera focal lengths, and link canvas uniforms to pointer coords.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">07</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">GLSL SHADERS & PARTICLES</span>
+                  <span class="step-meta">STAGE 07</span>
+                </div>
+                <p class="step-desc">Author custom fragment shaders for chromatic aberration, fluid distortion, and noise dispersion.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">08</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">GAME-INSPIRED INTERACTION</span>
+                  <span class="step-meta">STAGE 08</span>
+                </div>
+                <p class="step-desc">Add momentum physics, magnetic cursor attractors, token inventory, and tactile micro-gestures.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">09</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">PERFORMANCE PROFILING & POLISH</span>
+                  <span class="step-meta">STAGE 09</span>
+                </div>
+                <p class="step-desc">Cap render targets, profile Chrome DevTools memory heaps, and enforce strict 60 FPS budgets on low-end hardware.</p>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="step-node">10</div>
+              <div class="step-card">
+                <div class="step-header">
+                  <span class="step-title">SHIP & AWWWARDS SUBMISSION</span>
+                  <span class="step-meta">STAGE 10</span>
+                </div>
+                <p class="step-desc">Deploy static production bundles to high-speed global CDNs and submit for international design recognition.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 06: WHAT YOU WILL LEARN (CURRICULUM)
+         ========================================== -->
+    <section class="section-curriculum" id="curriculum">
+      <div class="site-container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span class="editorial-label">COMPREHENSIVE SYLLABUS</span>
+            <h2 class="section-headline" style="margin-top: 0.5rem;">WHAT YOU WILL LEARN</h2>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim);">
+            [ 08 MODULES // 16 WEEKS // ZERO PLACEHOLDER CODE ]
+          </span>
+        </div>
+
+        <div class="curriculum-accordion" id="curriculumAccordion">
+          <!-- Module 01 -->
+          <div class="curriculum-item active">
+            <button type="button" class="curriculum-trigger" aria-expanded="true">
+              <div class="curr-left">
+                <span class="curr-num">01</span>
+                <span class="curr-title">Web Development Foundation</span>
+              </div>
+              <span class="curr-icon">+</span>
+            </button>
+            <div class="curriculum-panel">
+              <div class="curr-panel-inner">
+                <div>
+                  <div class="curr-submodule-title">Modern HTML5 & Semantic Scaffolding</div>
+                  <ul class="curr-list">
+                    <li>Semantic landmarks & accessible document trees</li>
+                    <li>Audio/Video pipeline & media streaming APIs</li>
+                    <li>SEO metadata & Open Graph protocols</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="curr-submodule-title">Advanced CSS Architecture</div>
+                  <ul class="curr-list">
+                    <li>CSS Grid, Subgrid, and container queries</li>
+                    <li>Fluid clamping & mathematical layout algorithms</li>
+                    <li>Compositor-friendly transform/opacity hardware triggers</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="curr-submodule-title">Vanilla JavaScript Mastery</div>
+                  <ul class="curr-list">
+                    <li>ESNext asynchronous engines & event delegation</li>
+                    <li>IntersectionObserver & ResizeObserver patterns</li>
+                    <li>Memory lifecycle & garbage collection profiling</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 02 -->
+          <div class="curriculum-item">
+            <button type="button" class="curriculum-trigger" aria-expanded="false">
+              <div class="curr-left">
+                <span class="curr-num">02</span>
+                <span class="curr-title">Creative UI & Experimental Layouts</span>
+              </div>
+              <span class="curr-icon">+</span>
+            </button>
+            <div class="curriculum-panel">
+              <div class="curr-panel-inner">
+                <div>
+                  <div class="curr-submodule-title">Experimental Typography</div>
+                  <ul class="curr-list">
+                    <li>Variable font axis interpolation via scroll</li>
+                    <li>Kinetic marquee engines & circular text projection</li>
+                    <li>Editorial print aesthetics translated to dynamic screens</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="curr-submodule-title">Cursor & Pointer Systems</div>
+                  <ul class="curr-list">
+                    <li>Magnetic attraction physics with damping vectors</li>
+                    <li>Custom pointer canvas blend modes</li>
+                    <li>Touch-first fallback mechanics for mobile</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 03 -->
+          <div class="curriculum-item">
+            <button type="button" class="curriculum-trigger" aria-expanded="false">
+              <div class="curr-left">
+                <span class="curr-num">03</span>
+                <span class="curr-title">Web Animation & GSAP Core</span>
+              </div>
+              <span class="curr-icon">+</span>
+            </button>
+            <div class="curriculum-panel">
+              <div class="curr-panel-inner">
+                <div>
+                  <div class="curr-submodule-title">GSAP 3 Architecture</div>
+                  <ul class="curr-list">
+                    <li>Master timelines, staggers, and nested sequences</li>
+                    <li>Custom easing equations & elastic overshoot</li>
+                    <li>SVG path morphing & drawSVG line physics</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="curr-submodule-title">ScrollTrigger Choreography</div>
+                  <ul class="curr-list">
+                    <li>Horizontal scrolling virtual views</li>
+                    <li>Pinned presentation scenes & scrub calculations</li>
+                    <li>Mobile performance guardrails & passive listeners</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 04 -->
+          <div class="curriculum-item">
+            <button type="button" class="curriculum-trigger" aria-expanded="false">
+              <div class="curr-left">
+                <span class="curr-num">04</span>
+                <span class="curr-title">3D Web With Three.js</span>
+              </div>
+              <span class="curr-icon">+</span>
+            </button>
+            <div class="curriculum-panel">
+              <div class="curr-panel-inner">
+                <div>
+                  <div class="curr-submodule-title">3D Core Foundations</div>
+                  <ul class="curr-list">
+                    <li>Cameras (Perspective & Orthographic), Scenegraph math</li>
+                    <li>Geometries, BufferAttributes, and Index arrays</li>
+                    <li>Directional, ambient, and environment HDRI lighting</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="curr-submodule-title">PBR & Interactive Orbit</div>
+                  <ul class="curr-list">
+                    <li>MeshStandardMaterial, roughness, and metalness</li>
+                    <li>Smooth raycasting for 3D cursor mesh interaction</li>
+                    <li>Draw call minimization & GPU instanced rendering</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 05 -->
+          <div class="curriculum-item">
+            <button type="button" class="curriculum-trigger" aria-expanded="false">
+              <div class="curr-left">
+                <span class="curr-num">05</span>
+                <span class="curr-title">WebGL & Custom GLSL Shaders</span>
+              </div>
+              <span class="curr-icon">+</span>
+            </button>
+            <div class="curriculum-panel">
+              <div class="curr-panel-inner">
+                <div>
+                  <div class="curr-submodule-title">Shader Foundations</div>
+                  <ul class="curr-list">
+                    <li>Vertex shaders: displacement, wave algorithms, curvature</li>
+                    <li>Fragment shaders: pixel color formulas, UV mapping</li>
+                    <li>Uniforms, Varyings, and Attributes pipeline</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="curr-submodule-title">Procedural Visual Effects</div>
+                  <ul class="curr-list">
+                    <li>Simplex and Perlin noise generation</li>
+                    <li>Chromatic aberration & RGB color splitting</li>
+                    <li>Image hover wave distortion filters</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 06 -->
+          <div class="curriculum-item">
+            <button type="button" class="curriculum-trigger" aria-expanded="false">
+              <div class="curr-left">
+                <span class="curr-num">06</span>
+                <span class="curr-title">Blender to Web Pipeline</span>
+              </div>
+              <span class="curr-icon">+</span>
+            </button>
+            <div class="curriculum-panel">
+              <div class="curr-panel-inner">
+                <div>
+                  <div class="curr-submodule-title">Modeling for Web</div>
+                  <ul class="curr-list">
+                    <li>Low-poly hard-surface modeling & clean topology</li>
+                    <li>UV unwrapping and texture packing</li>
+                    <li>Normal map baking from high-poly sculpts</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="curr-submodule-title">Compression & Export</div>
+                  <ul class="curr-list">
+                    <li>GLTF/GLB Draco compression algorithms</li>
+                    <li>Meshopt geometry optimization</li>
+                    <li>Loading 3D assets progressively in under 200KB</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 07 -->
+          <div class="curriculum-item">
+            <button type="button" class="curriculum-trigger" aria-expanded="false">
+              <div class="curr-left">
+                <span class="curr-num">07</span>
+                <span class="curr-title">Figma to Live Production Code</span>
+              </div>
+              <span class="curr-icon">+</span>
+            </button>
+            <div class="curriculum-panel">
+              <div class="curr-panel-inner">
+                <div>
+                  <div class="curr-submodule-title">Design Engineering</div>
+                  <ul class="curr-list">
+                    <li>Translating Auto-layout flex mathematics to CSS</li>
+                    <li>Semantic token architectures (colors, spacing, typography)</li>
+                    <li>SVG cleanup, vector optimization, and path extraction</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 08 -->
+          <div class="curriculum-item">
+            <button type="button" class="curriculum-trigger" aria-expanded="false">
+              <div class="curr-left">
+                <span class="curr-num">08</span>
+                <span class="curr-title">Game-Inspired Web Experiences</span>
+              </div>
+              <span class="curr-icon">+</span>
+            </button>
+            <div class="curriculum-panel">
+              <div class="curr-panel-inner">
+                <div>
+                  <div class="curr-submodule-title">Physics & Interaction Mechanics</div>
+                  <ul class="curr-list">
+                    <li>Verlet integration & 2D canvas particle collisions</li>
+                    <li>Sound design & Web Audio API synthesizer triggers</li>
+                    <li>Gamified storytelling, inventory HUDs, and state engines</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 07: THE PROJECTS (SHOWCASE)
+         ========================================== -->
+    <section class="section-projects" id="projects">
+      <div class="site-container">
+        <div>
+          <span class="editorial-label">PORTFOLIO PRODUCTION</span>
+          <h2 class="section-headline" style="margin-top: 0.5rem;">6 SIGNATURE PROJECTS</h2>
+          <p style="color: var(--text-muted); max-width: 48ch; margin-top: 0.5rem;">
+            Every student builds six production-grade, portfolio-ready creative web applications that win awards and land tier-1 agency roles.
+          </p>
+        </div>
+
+        <div class="projects-grid">
+          <!-- Project 01 -->
+          <article class="project-card">
+            <div class="project-preview-viewport">
+              <div class="preview-canvas-placeholder">
+                <svg width="140" height="140" viewBox="0 0 100 100" fill="none" stroke="var(--accent-lime)" stroke-width="1.5">
+                  <circle cx="50" cy="50" r="35" stroke-dasharray="4 2"/>
+                  <rect x="25" y="25" width="50" height="50" stroke="#ff4d26"/>
+                  <path d="M10 50 H90 M50 10 V90" stroke="rgba(255,255,255,0.2)"/>
+                </svg>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <span class="project-num">PROJECT 01</span>
+                <h3 class="project-title" style="margin-top: 0.25rem;">Interactive Portfolio</h3>
+                <p class="project-desc">
+                  Kinetic spatial typography system with custom cursor drag physics, magnetic link snapping, and smooth page transitions.
+                </p>
+              </div>
+              <div class="project-tags">
+                <span class="project-tag">GSAP 3</span>
+                <span class="project-tag">Vanilla JS</span>
+                <span class="project-tag">CSS Grid</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 02 -->
+          <article class="project-card">
+            <div class="project-preview-viewport">
+              <div class="preview-canvas-placeholder">
+                <svg width="140" height="140" viewBox="0 0 100 100" fill="none" stroke="var(--text-main)" stroke-width="1.5">
+                  <polygon points="50,15 85,35 85,75 50,95 15,75 15,35" stroke="var(--accent-lime)"/>
+                  <line x1="50" y1="15" x2="50" y2="95" stroke="rgba(255,255,255,0.2)"/>
+                  <line x1="15" y1="35" x2="85" y2="75" stroke="rgba(255,255,255,0.2)"/>
+                  <line x1="85" y1="35" x2="15" y2="75" stroke="rgba(255,255,255,0.2)"/>
+                </svg>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <span class="project-num">PROJECT 02</span>
+                <h3 class="project-title" style="margin-top: 0.25rem;">Creative Product Experience</h3>
+                <p class="project-desc">
+                  Real-time 3D product customizer with dynamic lighting, material switches, and camera choreography keyed to scroll position.
+                </p>
+              </div>
+              <div class="project-tags">
+                <span class="project-tag">Three.js</span>
+                <span class="project-tag">Blender</span>
+                <span class="project-tag">GLTF Draco</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 03 -->
+          <article class="project-card">
+            <div class="project-preview-viewport">
+              <div class="preview-canvas-placeholder">
+                <svg width="140" height="140" viewBox="0 0 100 100" fill="none" stroke="var(--accent-cyan)" stroke-width="1.5">
+                  <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.1)"/>
+                  <circle cx="50" cy="50" r="25" stroke="var(--accent-lime)"/>
+                  <circle cx="50" cy="50" r="10" stroke="#ff4d26"/>
+                  <line x1="10" y1="50" x2="90" y2="50" stroke="var(--accent-cyan)" stroke-dasharray="2 2"/>
+                </svg>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <span class="project-num">PROJECT 03</span>
+                <h3 class="project-title" style="margin-top: 0.25rem;">3D Web Experience</h3>
+                <p class="project-desc">
+                  Cinematic spatial room where users navigate an architectural exhibition with orbital controls and ambient spatial soundscapes.
+                </p>
+              </div>
+              <div class="project-tags">
+                <span class="project-tag">Three.js</span>
+                <span class="project-tag">Web Audio API</span>
+                <span class="project-tag">PBR Shaders</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 04 -->
+          <article class="project-card">
+            <div class="project-preview-viewport">
+              <div class="preview-canvas-placeholder">
+                <svg width="140" height="140" viewBox="0 0 100 100" fill="none" stroke="var(--accent-lime)" stroke-width="1.5">
+                  <path d="M15 80 Q 50 10 85 80" stroke="var(--accent-lime)"/>
+                  <path d="M15 50 Q 50 90 85 50" stroke="#ff4d26"/>
+                  <circle cx="50" cy="50" r="4" fill="var(--text-main)"/>
+                </svg>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <span class="project-num">PROJECT 04</span>
+                <h3 class="project-title" style="margin-top: 0.25rem;">Interactive Story</h3>
+                <p class="project-desc">
+                  Editorial scrollytelling documentary featuring pinned visual chapters, typography reveals, and audio-reactive pacing.
+                </p>
+              </div>
+              <div class="project-tags">
+                <span class="project-tag">ScrollTrigger</span>
+                <span class="project-tag">Canvas 2D</span>
+                <span class="project-tag">Editorial UI</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 05 -->
+          <article class="project-card">
+            <div class="project-preview-viewport">
+              <div class="preview-canvas-placeholder">
+                <svg width="140" height="140" viewBox="0 0 100 100" fill="none" stroke="#ff4d26" stroke-width="1.5">
+                  <rect x="20" y="20" width="60" height="60" rx="6" stroke="var(--accent-lime)"/>
+                  <circle cx="50" cy="50" r="18" stroke="#ff4d26"/>
+                  <polygon points="45,40 60,50 45,60" fill="var(--text-main)"/>
+                </svg>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <span class="project-num">PROJECT 05</span>
+                <h3 class="project-title" style="margin-top: 0.25rem;">Game-Inspired Website</h3>
+                <p class="project-desc">
+                  Gamified e-commerce platform equipped with collectible tokens, momentum bouncing physics, and sound synthesis.
+                </p>
+              </div>
+              <div class="project-tags">
+                <span class="project-tag">Canvas Physics</span>
+                <span class="project-tag">Verlet Math</span>
+                <span class="project-tag">UI Audio</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 06 -->
+          <article class="project-card">
+            <div class="project-preview-viewport">
+              <div class="preview-canvas-placeholder">
+                <svg width="140" height="140" viewBox="0 0 100 100" fill="none" stroke="var(--accent-lime)" stroke-width="1.5">
+                  <path d="M10 20 C 40 10, 60 40, 90 20 C 60 60, 80 80, 10 90 Z" stroke="var(--accent-cyan)"/>
+                  <circle cx="50" cy="50" r="30" stroke="var(--accent-lime)" stroke-dasharray="3 3"/>
+                </svg>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <span class="project-num">PROJECT 06</span>
+                <h3 class="project-title" style="margin-top: 0.25rem;">GLSL Shader Experiment</h3>
+                <p class="project-desc">
+                  Procedural fragment shader canvas driven by Simplex noise, chromatic aberration, and pointer velocity vectors.
+                </p>
+              </div>
+              <div class="project-tags">
+                <span class="project-tag">GLSL</span>
+                <span class="project-tag">WebGL 2.0</span>
+                <span class="project-tag">GPU Math</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 09: BLENDER / 3D MOMENT
+         ========================================== -->
+    <section class="section-3d-moment" id="threeMoment">
+      <div class="site-container three-viewport-container">
+        <div>
+          <span class="editorial-label">3D PIPELINE</span>
+          <h2 class="section-headline" style="margin-top: 0.5rem; line-height: 0.95;">
+            MAKE IT.<br>
+            THEN MAKE IT MOVE.<br>
+            <span style="color: var(--accent-lime);">THEN PUT IT ON THE WEB.</span>
+          </h2>
+          <p style="color: var(--text-muted); margin-top: 1.5rem; font-size: 1rem; max-width: 40ch;">
+            Learn how to create real 3D models in Blender, optimize geometry for low latency, and render interactive PBR scenes directly inside the browser viewport.
+          </p>
+          <div style="margin-top: 2rem;">
+            <div class="telemetry-tag" style="margin-bottom: 1rem;">
+              <span>3D MESH STATUS: REAL-TIME CANVASES ACTIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="three-canvas-frame">
+          <canvas id="threeCanvas" aria-label="Interactive 3D Geometric Sculpture"></canvas>
+          <div class="three-controls-bar">
+            <span>DRAG TO ROTATE SCENE</span>
+            <button type="button" class="three-toggle-btn" id="wireframeToggleBtn">
+              TOGGLE WIREFRAME
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 10: GLSL / WEBGL SHADER MOMENT
+         ========================================== -->
+    <section class="section-glsl-moment" id="glslMoment">
+      <div class="site-container">
+        <div style="margin-bottom: 3rem;">
+          <span class="editorial-label">GPU COMPUTING</span>
+          <h2 class="section-headline" style="margin-top: 0.5rem;">
+            WRITE THE RULES BEHIND THE PIXELS.
+          </h2>
+          <p style="color: var(--text-muted); margin-top: 0.5rem; max-width: 50ch;">
+            Fragment shaders execute in parallel across millions of GPU cores. Move the knobs below to manipulate procedural wave harmonics in real-time.
+          </p>
+        </div>
+
+        <div class="glsl-grid">
+          <div class="glsl-canvas-box">
+            <canvas id="glslCanvas" aria-label="Interactive procedural GLSL shader visual"></canvas>
+            <div class="glsl-controller">
+              <div class="glsl-slider-row">
+                <span>Speed</span>
+                <input type="range" id="shaderSpeed" min="0.2" max="3" step="0.1" value="1.2">
+              </div>
+              <div class="glsl-slider-row">
+                <span>Frequency</span>
+                <input type="range" id="shaderFreq" min="1" max="10" step="0.5" value="4.5">
+              </div>
+            </div>
+          </div>
+
+          <div class="glsl-code-block" aria-label="GLSL Shader Code Snippet">
+            <span class="glsl-comment">// Fragment Shader Core Execution</span><br>
+            <span class="glsl-kw">precision</span> <span class="glsl-type">highp</span> <span class="glsl-type">float</span>;<br>
+            <span class="glsl-kw">uniform</span> <span class="glsl-type">vec2</span> u_resolution;<br>
+            <span class="glsl-kw">uniform</span> <span class="glsl-type">float</span> u_time;<br>
+            <span class="glsl-kw">uniform</span> <span class="glsl-type">vec2</span> u_mouse;<br>
+            <span class="glsl-kw">uniform</span> <span class="glsl-type">float</span> u_freq;<br><br>
+            <span class="glsl-type">void</span> <span class="glsl-fn">main</span>() {<br>
+            &nbsp;&nbsp;<span class="glsl-type">vec2</span> uv = (gl_FragCoord.xy * 2.0 - u_resolution.xy) / min(u_resolution.x, u_resolution.y);<br>
+            &nbsp;&nbsp;<span class="glsl-type">float</span> d = length(uv);<br>
+            &nbsp;&nbsp;<span class="glsl-type">vec3</span> col = <span class="glsl-type">vec3</span>(0.0);<br>
+            &nbsp;&nbsp;<span class="glsl-type">float</span> wave = sin(d * u_freq - u_time) * 0.5 + 0.5;<br>
+            &nbsp;&nbsp;col += <span class="glsl-type">vec3</span>(0.83, 1.0, 0.0) * (0.04 / abs(sin(d * u_freq - u_time)));<br>
+            &nbsp;&nbsp;gl_FragColor = <span class="glsl-type">vec4</span>(col, 1.0);<br>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 11: DESIGN + CODE SPLIT SLIDER
+         ========================================== -->
+    <section class="section-split" id="designCode">
+      <div class="site-container">
+        <div>
+          <span class="editorial-label">THE PIPELINE CONVERGENCE</span>
+          <h2 class="section-headline" style="margin-top: 0.5rem;">DESIGNED IN FIGMA → BUILT WITH CODE</h2>
+          <p style="color: var(--text-muted); margin-top: 0.5rem; max-width: 48ch;">
+            Drag the handle to inspect how high-fidelity visual concepts transform directly into interactive mathematical realities.
+          </p>
+        </div>
+
+        <div class="split-slider-box" id="splitBox">
+          <!-- Left side: Figma View -->
+          <div class="split-side side-figma">
+            <span class="editorial-label" style="color: #a259ff;">FIGMA CANVAS // VECTOR BLUEPRINT</span>
+            <h3 style="font-family: var(--font-display); font-size: clamp(1.5rem, 3.5vw, 2.75rem); margin-top: 0.5rem; text-transform: uppercase;">
+              Vector Architecture
+            </h3>
+            <p style="color: #888; font-size: 0.95rem; max-width: 38ch; margin-top: 0.5rem;">
+              Auto-layout auto-wrap algorithms, bounding box coordinates, and typography hierarchy models.
+            </p>
+            <div style="margin-top: 1.5rem; font-family: var(--font-mono); font-size: 0.75rem; color: #666;">
+              w: 1440px | h: 900px | tokens: 28 | auto-layout: true
+            </div>
+          </div>
+
+          <!-- Right side: Code View (Clipped) -->
+          <div class="split-side side-code" id="codeSide">
+            <span class="editorial-label" style="color: var(--accent-lime);">PRODUCTION CODE // LIVE BROWSER</span>
+            <h3 style="font-family: var(--font-display); font-size: clamp(1.5rem, 3.5vw, 2.75rem); margin-top: 0.5rem; text-transform: uppercase;">
+              Living Experience
+            </h3>
+            <p style="color: #bbb; font-size: 0.95rem; max-width: 38ch; margin-top: 0.5rem;">
+              Hardware-accelerated CSS Grid, GSAP timelines, and real-time interactive physics.
+            </p>
+            <div style="margin-top: 1.5rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-lime);">
+              status: 120fps | transform: translate3d | memory: 12mb
+            </div>
+          </div>
+
+          <!-- Drag Handle -->
+          <div class="split-divider" id="splitDivider">
+            <div class="split-handle" aria-hidden="true">↔</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 13: GAME-INSPIRED PLAYGROUND
+         ========================================== -->
+    <section class="section-playground" id="playground">
+      <div class="site-container">
+        <div>
+          <span class="editorial-label">KINETIC INTERACTION</span>
+          <h2 class="section-headline" style="margin-top: 0.5rem;">THE WEB IS A PLAYGROUND</h2>
+          <p style="color: var(--text-muted); margin-top: 0.5rem; max-width: 46ch;">
+            Interactive physics shouldn't just exist in games. Drag and fling these creative tokens against browser boundary walls.
+          </p>
+        </div>
+
+        <div class="physics-canvas-container">
+          <canvas id="physicsCanvas" aria-label="Interactive 2D physics toy with kinetic tokens"></canvas>
+          <div class="physics-tip">
+            CLICK / TAP & DRAG TO FLING TOKENS
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 15: WHO IS THIS FOR? (AUDIENCE)
+         ========================================== -->
+    <section class="section-audience" id="audience">
+      <div class="site-container">
+        <div>
+          <span class="editorial-label">ADMISSIONS COHORT</span>
+          <h2 class="section-headline" style="margin-top: 0.5rem;">WHO IS THIS FOR?</h2>
+        </div>
+
+        <div class="audience-grid">
+          <div class="audience-card">
+            <span class="aud-num">01 //</span>
+            <h3 class="aud-title">Beginners</h3>
+            <p class="aud-desc">
+              Skip the generic tutorial trap. Learn real software engineering and creative direction from your very first line of code.
+            </p>
+          </div>
+
+          <div class="audience-card">
+            <span class="aud-num">02 //</span>
+            <h3 class="aud-title">Frontend Devs</h3>
+            <p class="aud-desc">
+              Escape boring SaaS CRUD dashboards. Master 3D, WebGL shaders, and high-framerate motion to build Awwwards-caliber work.
+            </p>
+          </div>
+
+          <div class="audience-card">
+            <span class="aud-num">03 //</span>
+            <h3 class="aud-title">Designers</h3>
+            <p class="aud-desc">
+              Stop waiting for developers to misinterpret your vision. Gain the superpower to build and ship your exact designs with code.
+            </p>
+          </div>
+
+          <div class="audience-card">
+            <span class="aud-num">04 //</span>
+            <h3 class="aud-title">Creators & Artists</h3>
+            <p class="aud-desc">
+              Turn the web browser into your digital canvas. Combine motion, procedural math, and sound into unforgettable online spectacles.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECTION 17: FINAL CLIMAX CTA
+         ========================================== -->
+    <section class="section-climax" id="enroll">
+      <div class="site-container">
+        <span class="editorial-label" style="justify-content: center; margin-bottom: 1.5rem;">
+          SHERYIANS CREATIVE SCHOOL // THE CREATIVE LAB
+        </span>
+
+        <h2 class="climax-headline">
+          DON'T JUST BUILD WEBSITES.<br>
+          BUILD <span>EXPERIENCES.</span>
+        </h2>
+
+        <p class="climax-sub">
+          Admissions are now open for Cohort 04. Limited to 30 creative engineers per batch to guarantee intensive 1-on-1 mentorship.
+        </p>
+
+        <div class="climax-cta-wrap">
+          <button type="button" class="btn-primary" style="padding: 1.25rem 2.5rem; font-size: 1rem;" onclick="openEnrollmentModal()">
+            START THE JOURNEY →
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ACCESSIBLE ENROLLMENT MODAL DIALOG -->
+  <dialog id="enrollmentModal" class="enrollment-dialog" aria-labelledby="modalHeading">
+    <div class="modal-header">
+      <div>
+        <span class="editorial-label">APPLICATION FORM</span>
+        <h3 id="modalHeading" class="modal-title" style="margin-top: 0.25rem;">Apply for Cohort 04</h3>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeEnrollmentModal()" aria-label="Close dialog">✕</button>
+    </div>
+
+    <form class="modal-form" id="enrollForm" onsubmit="handleEnrollSubmit(event)">
+      <div class="form-group">
+        <label for="applicantName" class="form-label">Full Name</label>
+        <input type="text" id="applicantName" class="form-input" required placeholder="e.g. John Doe">
+      </div>
+
+      <div class="form-group">
+        <label for="applicantEmail" class="form-label">Email Address</label>
+        <input type="email" id="applicantEmail" class="form-input" required placeholder="name@domain.com">
+      </div>
+
+      <div class="form-group">
+        <label for="applicantTrack" class="form-label">Primary Discipline</label>
+        <select id="applicantTrack" class="form-select" required>
+          <option value="frontend">Frontend Developer seeking Creative Mastery</option>
+          <option value="designer">Designer wanting to code interactive worlds</option>
+          <option value="beginner">Passionate Beginner starting strong</option>
+          <option value="artist">3D / Digital Artist</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="applicantPortfolio" class="form-label">Portfolio or GitHub URL (Optional)</label>
+        <input type="url" id="applicantPortfolio" class="form-input" placeholder="https://github.com/yourhandle">
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <button type="submit" class="btn-primary" style="width: 100%;">
+          SUBMIT APPLICATION [→]
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- SITE FOOTER -->
+  <footer class="site-footer">
+    <div class="site-container">
+      <div class="footer-grid">
+        <div>
+          © 2026 SHERYIANS CREATIVE SCHOOL. ALL RIGHTS RESERVED.
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <span>SYS STATUS: NORMAL</span>
+          <span>•</span>
+          <span id="istClock">IST: --:--:--</span>
+        </div>
+        <ul class="footer-links">
+          <li><a href="#hero">TOP [↑]</a></li>
+          <li><a href="#curriculum">CURRICULUM</a></li>
+          <li><a href="#projects">PROJECTS</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================
+       MODULAR VANILLA JAVASCRIPT LOGIC
+       ==================================================== -->
+  <script>
+    /* ----------------------------------------------------
+       01. PERFORMANCE MONITORING & AUDIO SYNTHESIS
+       ---------------------------------------------------- */
+    let audioContext = null;
+    let sfxEnabled = false;
+
+    function playSyntheticClick(freq = 440, type = 'sine', duration = 0.04) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        osc.start();
+        osc.stop(audioContext.currentTime + duration);
+      } catch (e) {
+        // Fallback silently if audio context restricted
+      }
+    }
+
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    audioToggleBtn.addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('audioIcon').textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      audioToggleBtn.style.color = sfxEnabled ? 'var(--accent-lime)' : 'var(--text-muted)';
+      if (sfxEnabled) playSyntheticClick(880, 'triangle', 0.08);
+    });
+
+    // Attach click feedback to all interactive buttons
+    document.querySelectorAll('button, a, .tool-cell, .concept-pill').forEach(el => {
+      el.addEventListener('click', () => playSyntheticClick(600, 'sine', 0.03));
+    });
+
+    // FPS Counter (lightweight rolling sample)
+    let frameCount = 0;
+    let lastTime = performance.now();
+    const fpsReadout = document.getElementById('fpsReadout');
+
+    function updateFPS() {
+      frameCount++;
+      const now = performance.now();
+      if (now - lastTime >= 1000) {
+        const fps = Math.round((frameCount * 1000) / (now - lastTime));
+        fpsReadout.textContent = `${fps} FPS`;
+        frameCount = 0;
+        lastTime = now;
+      }
+      requestAnimationFrame(updateFPS);
+    }
+    requestAnimationFrame(updateFPS);
+
+    // Live IST Clock
+    function updateIST() {
+      const options = { timeZone: 'Asia/Kolkata', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      const timeStr = new Intl.DateTimeFormat('en-GB', options).format(new Date());
+      const clockEl = document.getElementById('istClock');
+      if (clockEl) clockEl.textContent = `IST: ${timeStr}`;
+    }
+    setInterval(updateIST, 1000);
+    updateIST();
+
+    /* ----------------------------------------------------
+       02. MOBILE DRAWER NAVIGATION
+       ---------------------------------------------------- */
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+
+    function toggleMobileDrawer() {
+      const isOpen = mobileDrawer.classList.toggle('open');
+      mobileMenuBtn.setAttribute('aria-expanded', isOpen);
+    }
+    function closeMobileDrawer() {
+      mobileDrawer.classList.remove('open');
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+    mobileMenuBtn.addEventListener('click', toggleMobileDrawer);
+
+    /* ----------------------------------------------------
+       03. ENROLLMENT MODAL HANDLING
+       ---------------------------------------------------- */
+    const enrollmentModal = document.getElementById('enrollmentModal');
+
+    function openEnrollmentModal() {
+      if (window.lenis) window.lenis.stop();
+      enrollmentModal.showModal();
+      playSyntheticClick(720, 'triangle', 0.06);
+    }
+    function closeEnrollmentModal() {
+      if (window.lenis) window.lenis.start();
+      enrollmentModal.close();
+    }
+    enrollmentModal.addEventListener('click', (e) => {
+      if (e.target === enrollmentModal) closeEnrollmentModal();
+    });
+
+    function handleEnrollSubmit(e) {
+      e.preventDefault();
+      alert("Application received! The admissions committee will review your profile within 48 hours.");
+      closeEnrollmentModal();
+      e.target.reset();
+    }
+
+    /* ----------------------------------------------------
+       04. HERO PROCEDURAL WAVE CANVAS (WEBGL / 2D ENGINE)
+       ---------------------------------------------------- */
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroCtx = heroCanvas.getContext('2d');
+    let heroWidth = (heroCanvas.width = window.innerWidth);
+    let heroHeight = (heroCanvas.height = window.innerHeight);
+
+    let mouseX = heroWidth / 2;
+    let mouseY = heroHeight / 2;
+    let targetMouseX = mouseX;
+    let targetMouseY = mouseY;
+
+    window.addEventListener('pointermove', (e) => {
+      targetMouseX = e.clientX;
+      targetMouseY = e.clientY;
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      heroWidth = heroCanvas.width = window.innerWidth;
+      heroHeight = heroCanvas.height = window.innerHeight;
+    }, { passive: true });
+
+    let heroTick = 0;
+    let heroVisible = true;
+
+    // Viewport observer to pause rendering when scrolled off-screen
+    const heroObserver = new IntersectionObserver((entries) => {
+      heroVisible = entries[0].isIntersecting;
+    }, { threshold: 0.05 });
+    heroObserver.observe(document.getElementById('hero'));
+
+    function renderHeroCanvas() {
+      if (!heroVisible) {
+        requestAnimationFrame(renderHeroCanvas);
+        return;
+      }
+
+      heroTick += 0.015;
+      mouseX += (targetMouseX - mouseX) * 0.05;
+      mouseY += (targetMouseY - mouseY) * 0.05;
+
+      heroCtx.clearRect(0, 0, heroWidth, heroHeight);
+
+      // Render kinetic parametric sine lines
+      const lines = 18;
+      const step = heroHeight / lines;
+
+      heroCtx.lineWidth = 1;
+
+      for (let i = 0; i < lines; i++) {
+        heroCtx.beginPath();
+        const yBase = i * step + 40;
+        
+        // Dynamic color blend between Electric Lime and Subtle Slate
+        const ratio = i / lines;
+        heroCtx.strokeStyle = ratio > 0.7 
+          ? `rgba(212, 255, 0, ${0.12 + ratio * 0.15})`
+          : `rgba(255, 255, 255, ${0.03 + ratio * 0.04})`;
+
+        for (let x = 0; x < heroWidth; x += 30) {
+          const distToMouse = Math.hypot(x - mouseX, yBase - mouseY);
+          const mouseFactor = Math.max(0, 1 - distToMouse / 380);
+          const wave = Math.sin(x * 0.003 + heroTick + i * 0.25) * (30 + mouseFactor * 60);
+          const y = yBase + wave;
+          if (x === 0) heroCtx.moveTo(x, y);
+          else heroCtx.lineTo(x, y);
+        }
+        heroCtx.stroke();
+      }
+
+      requestAnimationFrame(renderHeroCanvas);
+    }
+    requestAnimationFrame(renderHeroCanvas);
+
+    /* ----------------------------------------------------
+       05. CONCEPT DISCIPLINE INSPECTOR
+       ---------------------------------------------------- */
+    const disciplineData = {
+      design: "Design: Experimental typography, spatial rhythm, and architectural layout systems that command attention.",
+      code: "Code: High-performance vanilla JavaScript, hardware-friendly compositing, and scalable state machines.",
+      motion: "Motion: GSAP timelines, non-linear easing equations, and micro-interactions choreographed at 120 FPS.",
+      "3d": "3D: Blender poly-modeling, Draco asset compression, and real-time Three.js scene graphs in the browser.",
+      shaders: "GLSL: Writing fragment math to command GPU registers directly for real-time procedural art."
+    };
+
+    const pills = document.querySelectorAll('.concept-pill');
+    const readout = document.getElementById('disciplineReadout');
+
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        pills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        const discKey = pill.getAttribute('data-disc');
+        readout.textContent = disciplineData[discKey] || "";
+      });
+    });
+
+    /* ----------------------------------------------------
+       06. TOOLBOX INSPECTOR INTERACTION
+       ---------------------------------------------------- */
+    const toolCells = document.querySelectorAll('.tool-cell');
+    const inspectorTitle = document.getElementById('inspectorToolTitle');
+    const inspectorDesc = document.getElementById('inspectorToolDesc');
+
+    toolCells.forEach(cell => {
+      const activate = () => {
+        toolCells.forEach(c => c.classList.remove('active'));
+        cell.classList.add('active');
+        inspectorTitle.textContent = cell.getAttribute('data-tool');
+        inspectorDesc.textContent = cell.getAttribute('data-desc');
+      };
+      cell.addEventListener('mouseenter', activate);
+      cell.addEventListener('focus', activate);
+      cell.addEventListener('click', activate);
+    });
+
+    /* ----------------------------------------------------
+       07. CURRICULUM ACCORDION (SINGLE EXPANSION)
+       ---------------------------------------------------- */
+    const currItems = document.querySelectorAll('.curriculum-item');
+    currItems.forEach(item => {
+      const trigger = item.querySelector('.curriculum-trigger');
+      trigger.addEventListener('click', () => {
+        const isActive = item.classList.contains('active');
+        currItems.forEach(i => {
+          i.classList.remove('active');
+          i.querySelector('.curriculum-trigger').setAttribute('aria-expanded', 'false');
+        });
+        if (!isActive) {
+          item.classList.add('active');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    /* ----------------------------------------------------
+       08. 3D WIREFRAME CANVAS (LIGHTWEIGHT PROCEDURAL 3D)
+       ---------------------------------------------------- */
+    const threeCanvas = document.getElementById('threeCanvas');
+    const tCtx = threeCanvas.getContext('2d');
+    let tWidth = (threeCanvas.width = threeCanvas.parentElement.clientWidth);
+    let tHeight = (threeCanvas.height = threeCanvas.parentElement.clientHeight);
+
+    let isWireframeOnly = false;
+    document.getElementById('wireframeToggleBtn').addEventListener('click', () => {
+      isWireframeOnly = !isWireframeOnly;
+    });
+
+    // 3D Icosahedron Vertices & Faces Math
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const baseVerts = [
+      [-1,  phi, 0], [ 1,  phi, 0], [-1, -phi, 0], [ 1, -phi, 0],
+      [ 0, -1,  phi], [ 0,  1,  phi], [ 0, -1, -phi], [ 0,  1, -phi],
+      [ phi, 0, -1], [ phi, 0,  1], [-phi, 0, -1], [-phi, 0,  1]
+    ];
+    const faces = [
+      [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+      [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+      [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+      [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+    ];
+
+    let rotX = 0;
+    let rotY = 0;
+    let isDragging3D = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+
+    threeCanvas.addEventListener('pointerdown', (e) => {
+      isDragging3D = true;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => isDragging3D = false);
+    window.addEventListener('pointermove', (e) => {
+      if (isDragging3D) {
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        rotY += dx * 0.01;
+        rotX += dy * 0.01;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      }
+    });
+
+    let threeVisible = false;
+    const threeObserver = new IntersectionObserver((entries) => {
+      threeVisible = entries[0].isIntersecting;
+    }, { threshold: 0.1 });
+    threeObserver.observe(document.getElementById('threeMoment'));
+
+    function render3DScene() {
+      if (!threeVisible) {
+        requestAnimationFrame(render3DScene);
+        return;
+      }
+
+      tWidth = threeCanvas.width = threeCanvas.parentElement.clientWidth;
+      tHeight = threeCanvas.height = threeCanvas.parentElement.clientHeight;
+
+      if (!isDragging3D) {
+        rotY += 0.008;
+        rotX += 0.004;
+      }
+
+      tCtx.clearRect(0, 0, tWidth, tHeight);
+
+      const scale = Math.min(tWidth, tHeight) * 0.28;
+      const cx = tWidth / 2;
+      const cy = tHeight / 2;
+
+      // Project vertices with 3D rotation matrix
+      const projected = baseVerts.map(([vx, vy, vz]) => {
+        // Rotate Y
+        let x1 = vx * Math.cos(rotY) + vz * Math.sin(rotY);
+        let z1 = -vx * Math.sin(rotY) + vz * Math.cos(rotY);
+        // Rotate X
+        let y2 = vy * Math.cos(rotX) - z1 * Math.sin(rotX);
+        let z2 = vy * Math.sin(rotX) + z1 * Math.cos(rotX);
+
+        const fov = 3.5;
+        const zNorm = z2 + fov;
+        return {
+          x: cx + (x1 * scale) / zNorm,
+          y: cy + (y2 * scale) / zNorm,
+          z: z2
+        };
+      });
+
+      // Render polygon faces or wireframes
+      faces.forEach((face) => {
+        const [p1, p2, p3] = face.map(idx => projected[idx]);
+        
+        // Calculate normal backface culling
+        const normalZ = (p2.x - p1.x) * (p3.y - p1.y) - (p2.y - p1.y) * (p3.x - p1.x);
+        if (normalZ < 0) return; // Backface culling
+
+        tCtx.beginPath();
+        tCtx.moveTo(p1.x, p1.y);
+        tCtx.lineTo(p2.x, p2.y);
+        tCtx.lineTo(p3.x, p3.y);
+        tCtx.closePath();
+
+        if (isWireframeOnly) {
+          tCtx.strokeStyle = 'var(--accent-lime)';
+          tCtx.lineWidth = 1.2;
+          tCtx.stroke();
+        } else {
+          tCtx.fillStyle = 'rgba(212, 255, 0, 0.08)';
+          tCtx.fill();
+          tCtx.strokeStyle = 'rgba(212, 255, 0, 0.45)';
+          tCtx.lineWidth = 1;
+          tCtx.stroke();
+        }
+      });
+
+      requestAnimationFrame(render3DScene);
+    }
+    requestAnimationFrame(render3DScene);
+
+    /* ----------------------------------------------------
+       09. PROCEDURAL GLSL / CANVAS SHADER SIMULATION
+       ---------------------------------------------------- */
+    const glslCanvas = document.getElementById('glslCanvas');
+    const gCtx = glslCanvas.getContext('2d');
+    let glslWidth = (glslCanvas.width = 300);
+    let glslHeight = (glslCanvas.height = 300);
+
+    const shaderSpeedInput = document.getElementById('shaderSpeed');
+    const shaderFreqInput = document.getElementById('shaderFreq');
+
+    let glslTick = 0;
+    let glslVisible = false;
+
+    const glslObserver = new IntersectionObserver((entries) => {
+      glslVisible = entries[0].isIntersecting;
+    }, { threshold: 0.1 });
+    glslObserver.observe(document.getElementById('glslMoment'));
+
+    function renderProceduralShader() {
+      if (!glslVisible) {
+        requestAnimationFrame(renderProceduralShader);
+        return;
+      }
+
+      const speed = parseFloat(shaderSpeedInput.value);
+      const freq = parseFloat(shaderFreqInput.value);
+      glslTick += 0.02 * speed;
+
+      // Render concentric wave harmonics with radial falloff
+      const imgData = gCtx.createImageData(glslWidth, glslHeight);
+      const data = imgData.data;
+      const cx = glslWidth / 2;
+      const cy = glslHeight / 2;
+
+      for (let y = 0; y < glslHeight; y += 2) {
+        for (let x = 0; x < glslWidth; x += 2) {
+          const dx = (x - cx) / cx;
+          const dy = (y - cy) / cy;
+          const dist = Math.hypot(dx, dy);
+
+          const wave = Math.sin(dist * freq * 3.14 - glslTick);
+          const intensity = Math.max(0, 1 - Math.abs(wave) * 4) * Math.max(0, 1 - dist * 0.8);
+
+          const r = Math.floor(intensity * 212);
+          const g = Math.floor(intensity * 255);
+          const b = Math.floor(intensity * 0);
+
+          const idx = (y * glslWidth + x) * 4;
+          data[idx] = r;
+          data[idx + 1] = g;
+          data[idx + 2] = b;
+          data[idx + 3] = 255;
+
+          // Fill neighbor for 2x performance downsample
+          data[idx + 4] = r;
+          data[idx + 5] = g;
+          data[idx + 6] = b;
+          data[idx + 7] = 255;
+        }
+      }
+
+      gCtx.putImageData(imgData, 0, 0);
+      requestAnimationFrame(renderProceduralShader);
+    }
+    requestAnimationFrame(renderProceduralShader);
+
+    /* ----------------------------------------------------
+       10. DESIGN + CODE SPLIT DRAG SLIDER
+       ---------------------------------------------------- */
+    const splitBox = document.getElementById('splitBox');
+    const codeSide = document.getElementById('codeSide');
+    const splitDivider = document.getElementById('splitDivider');
+    let isDraggingSplit = false;
+
+    function updateSplitPosition(clientX) {
+      const rect = splitBox.getBoundingClientRect();
+      let percent = ((clientX - rect.left) / rect.width) * 100;
+      percent = Math.max(5, Math.min(95, percent));
+      splitDivider.style.left = `${percent}%`;
+      codeSide.style.clipPath = `polygon(${percent}% 0, 100% 0, 100% 100%, ${percent}% 100%)`;
+    }
+
+    splitDivider.addEventListener('pointerdown', () => isDraggingSplit = true);
+    window.addEventListener('pointerup', () => isDraggingSplit = false);
+    window.addEventListener('pointermove', (e) => {
+      if (isDraggingSplit) updateSplitPosition(e.clientX);
+    });
+
+    /* ----------------------------------------------------
+       11. GAME-INSPIRED 2D VERLET PHYSICS PLAYGROUND
+       ---------------------------------------------------- */
+    const pCanvas = document.getElementById('physicsCanvas');
+    const pCtx = pCanvas.getContext('2d');
+    let pWidth = (pCanvas.width = pCanvas.parentElement.clientWidth);
+    let pHeight = (pCanvas.height = pCanvas.parentElement.clientHeight);
+
+    window.addEventListener('resize', () => {
+      pWidth = pCanvas.width = pCanvas.parentElement.clientWidth;
+      pHeight = pCanvas.height = pCanvas.parentElement.clientHeight;
+    });
+
+    const tokens = [
+      { text: "[ EXPERIENCE ]", x: 100, y: 100, vx: 3, vy: 1, w: 140, h: 42, color: "#d4ff00" },
+      { text: "[ SHERYIANS ]", x: 280, y: 150, vx: -2, vy: 2, w: 130, h: 42, color: "#ffffff" },
+      { text: "[ GLSL SHADER ]", x: 450, y: 80, vx: 2, vy: -1, w: 145, h: 42, color: "#00f0ff" },
+      { text: "[ THREE.JS ]", x: 200, y: 260, vx: -1, vy: 3, w: 120, h: 42, color: "#ff4d26" },
+      { text: "[ BLENDER 3D ]", x: 380, y: 220, vx: 2, vy: -2, w: 140, h: 42, color: "#d4ff00" },
+      { text: "[ GSAP MOTION ]", x: 550, y: 180, vx: -3, vy: 1, w: 140, h: 42, color: "#ffffff" }
+    ];
+
+    let grabbedToken = null;
+    let grabOffsetX = 0;
+    let grabOffsetY = 0;
+
+    pCanvas.addEventListener('pointerdown', (e) => {
+      const rect = pCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      for (const t of tokens) {
+        if (mx >= t.x && mx <= t.x + t.w && my >= t.y && my <= t.y + t.h) {
+          grabbedToken = t;
+          grabOffsetX = mx - t.x;
+          grabOffsetY = my - t.y;
+          t.vx = 0;
+          t.vy = 0;
+          playSyntheticClick(520, 'square', 0.05);
+          break;
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (grabbedToken) {
+        playSyntheticClick(440, 'triangle', 0.04);
+        grabbedToken = null;
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (grabbedToken) {
+        const rect = pCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const newX = mx - grabOffsetX;
+        const newY = my - grabOffsetY;
+        grabbedToken.vx = (newX - grabbedToken.x) * 0.45;
+        grabbedToken.vy = (newY - grabbedToken.y) * 0.45;
+        grabbedToken.x = newX;
+        grabbedToken.y = newY;
+      }
+    });
+
+    let physicsVisible = false;
+    const physicsObserver = new IntersectionObserver((entries) => {
+      physicsVisible = entries[0].isIntersecting;
+    }, { threshold: 0.1 });
+    physicsObserver.observe(document.getElementById('playground'));
+
+    function renderPhysicsPlayground() {
+      if (!physicsVisible) {
+        requestAnimationFrame(renderPhysicsPlayground);
+        return;
+      }
+
+      pCtx.clearRect(0, 0, pWidth, pHeight);
+
+      // Boundary check & token rendering
+      tokens.forEach(t => {
+        if (t !== grabbedToken) {
+          t.x += t.vx;
+          t.y += t.vy;
+
+          // Air friction damping
+          t.vx *= 0.985;
+          t.vy *= 0.985;
+
+          // Wall bouncing
+          if (t.x <= 0) { t.x = 0; t.vx *= -0.75; }
+          if (t.x + t.w >= pWidth) { t.x = pWidth - t.w; t.vx *= -0.75; }
+          if (t.y <= 0) { t.y = 0; t.vy *= -0.75; }
+          if (t.y + t.h >= pHeight) { t.y = pHeight - t.h; t.vy *= -0.75; }
+        }
+
+        // Draw token box
+        pCtx.fillStyle = '#0f1118';
+        pCtx.fillRect(t.x, t.y, t.w, t.h);
+        pCtx.strokeStyle = t.color;
+        pCtx.lineWidth = 1.5;
+        pCtx.strokeRect(t.x, t.y, t.w, t.h);
+
+        // Draw token label
+        pCtx.font = "bold 12px 'JetBrains Mono', monospace";
+        pCtx.fillStyle = t.color;
+        pCtx.textAlign = 'center';
+        pCtx.textBaseline = 'middle';
+        pCtx.fillText(t.text, t.x + t.w / 2, t.y + t.h / 2);
+      });
+
+      requestAnimationFrame(renderPhysicsPlayground);
+    }
+    requestAnimationFrame(renderPhysicsPlayground);
+
+    /* ----------------------------------------------------
+       12. LENIS INERTIAL SMOOTH SCROLL & ANCHOR NAVIGATION
+       ---------------------------------------------------- */
+    let lenisInstance = null;
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (typeof Lenis !== 'undefined' && !isReducedMotion) {
+      try {
+        lenisInstance = new Lenis({
+          duration: 1.25,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          orientation: 'vertical',
+          gestureOrientation: 'vertical',
+          smoothWheel: true,
+          wheelMultiplier: 1.0,
+          touchMultiplier: 1.4,
+          infinite: false,
+        });
+
+        window.lenis = lenisInstance;
+
+        function lenisRaf(time) {
+          lenisInstance.raf(time);
+          requestAnimationFrame(lenisRaf);
+        }
+        requestAnimationFrame(lenisRaf);
+
+        lenisInstance.on('scroll', (e) => {
+          const progress = (e.progress || 0) * 100;
+          const bar = document.getElementById('scrollProgressBar');
+          if (bar) bar.style.width = `${progress}%`;
+        });
+      } catch (err) {
+        console.warn('Lenis initialization fallback:', err);
+      }
+    }
+
+    // Scroll progress fallback for native scroll
+    if (!lenisInstance) {
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        const bar = document.getElementById('scrollProgressBar');
+        if (bar) bar.style.width = `${progress}%`;
+      }, { passive: true });
+    }
+
+    // Smooth Anchor Navigation with Sticky Header Offset (-68px)
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href');
+        if (!targetId || targetId === '#') return;
+        const targetEl = document.querySelector(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          if (window.lenis) {
+            window.lenis.scrollTo(targetEl, { offset: -68 });
+          } else {
+            targetEl.scrollIntoView({ behavior: 'smooth' });
+          }
+          if (typeof closeMobileDrawer === 'function') {
+            closeMobileDrawer();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
